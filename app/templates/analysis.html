@@ -1,0 +1,399 @@
+
+{% extends "base.html" %}
+
+{% block title %}AVI BOT | Statistical Analysis{% endblock %}
+{% block page_heading %}Statistical Analysis{% endblock %}
+
+{% block content %}
+
+<section class="welcome-section">
+    <div>
+        <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            DATA INTELLIGENCE
+        </div>
+
+        <h1>Statistical <span>Analysis.</span></h1>
+
+        <p>
+            Explore historical multiplier observations through
+            descriptive statistics and distribution analysis.
+        </p>
+    </div>
+</section>
+
+<section class="metrics-grid">
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Recorded Observations</span>
+            <div class="metric-icon green">◷</div>
+        </div>
+        <h2 id="analysisTotal">0</h2>
+        <div class="metric-footer">Total historical records</div>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Average Multiplier</span>
+            <div class="metric-icon cyan">⌁</div>
+        </div>
+        <h2 id="analysisAverage">—</h2>
+        <div class="metric-footer">Arithmetic mean</div>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Median Multiplier</span>
+            <div class="metric-icon purple">◇</div>
+        </div>
+        <h2 id="analysisMedian">—</h2>
+        <div class="metric-footer">Middle observation</div>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Highest Multiplier</span>
+            <div class="metric-icon green">↗</div>
+        </div>
+        <h2 id="analysisHighest">—</h2>
+        <div class="metric-footer">Maximum recorded value</div>
+    </article>
+
+</section>
+
+<section class="content-grid">
+
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <h3>Multiplier Distribution</h3>
+                <p>Breakdown of recorded observations</p>
+            </div>
+            <span class="demo-tag">HISTORICAL DATA</span>
+        </div>
+
+        <div class="chart-area" id="distributionChart">
+            <div class="empty-chart">
+                <span>▥</span>
+                <strong>No observations available</strong>
+                <small>Add game results on the dashboard to begin analysis.</small>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel">
+        <div class="panel-header">
+            <div>
+                <h3>Outcome Classification</h3>
+                <p>Descriptive grouping of recorded results</p>
+            </div>
+        </div>
+
+        <div class="observation-info">
+            <div>
+                <span>Low (below 2x)</span>
+                <strong id="lowCount">0</strong>
+            </div>
+
+            <div>
+                <span>Medium (2x to below 10x)</span>
+                <strong id="mediumCount">0</strong>
+            </div>
+
+            <div>
+                <span>High (10x and above)</span>
+                <strong id="highCount">0</strong>
+            </div>
+        </div>
+    </article>
+
+</section>
+
+<section class="panelstatistical-observations-panel">
+    <div class="panel-header">
+        <div>
+            <h3>Statistical Observations</h3>
+            <p>Summary calculated from recorded historical data</p>
+        </div>
+    </div>
+
+    <div class="risk-message">
+        <div class="risk-shield">i</div>
+        <div>
+            <strong>Understanding the analysis</strong>
+            <p id="analysisInsight">
+                Record game results to generate statistical observations.
+            </p>
+        </div>
+    </div>
+
+    <div class="risk-disclaimer">
+        These statistics describe past observations only.
+        They cannot predict the next crash multiplier or guarantee
+        a betting advantage.
+    </div>
+</section>
+
+
+<!-- HISTORICAL THRESHOLD FREQUENCY -->
+<section class="panel frequency-panel">
+
+    <div class="panel-header">
+        <div>
+            <h3>Multiplier Threshold Analysis</h3>
+            <p>How often recorded rounds reached each multiplier</p>
+        </div>
+        <span class="demo-tag">HISTORICAL DATA</span>
+    </div>
+
+    <div class="frequency-grid">
+
+        <div class="frequency-card">
+            <span>Reached 1.5x or higher</span>
+            <strong id="freq15">—</strong>
+            <small id="freq15Count">0 rounds</small>
+        </div>
+
+        <div class="frequency-card">
+            <span>Reached 2x or higher</span>
+            <strong id="freq2">—</strong>
+            <small id="freq2Count">0 rounds</small>
+        </div>
+
+        <div class="frequency-card">
+            <span>Reached 5x or higher</span>
+            <strong id="freq5">—</strong>
+            <small id="freq5Count">0 rounds</small>
+        </div>
+
+        <div class="frequency-card">
+            <span>Reached 10x or higher</span>
+            <strong id="freq10">—</strong>
+            <small id="freq10Count">0 rounds</small>
+        </div>
+
+    </div>
+
+    <div class="frequency-divider"></div>
+
+    <div class="panel-header">
+        <div>
+            <h3>Recent 20 Rounds</h3>
+            <p>Comparison with the complete recorded history</p>
+        </div>
+    </div>
+
+    <div class="recent-comparison">
+        <div>
+            <span>Recent 20 average</span>
+            <strong id="recentAverage">—</strong>
+        </div>
+
+        <div>
+            <span>Recent 20 rounds at 2x or higher</span>
+            <strong id="recentTwoX">—</strong>
+        </div>
+    </div>
+
+    <p class="risk-disclaimer">
+        These measurements describe past results only.
+        They do not establish the probability or outcome of
+        the next Aviator round.
+    </p>
+
+</section>
+
+<!-- HISTORICAL DATABASE ANALYSIS -->
+<section class="panel historical-dataset-panel">
+
+    <div class="panel-header">
+        <div>
+            <h3>Historical Dataset Analysis</h3>
+            <p>Analysis of imported historical Aviator records</p>
+        </div>
+        <span class="demo-tag">DATABASE CONNECTED</span>
+    </div>
+
+    {% if historical.available %}
+
+    <div class="frequency-grid">
+
+        <div class="frequency-card">
+            <span>Total Historical Rounds</span>
+            <strong>{{ "{:,}".format(historical.overall.total or 0) }}</strong>
+        </div>
+
+        <div class="frequency-card">
+            <span>Historical Average</span>
+            <strong>{{ "%.2f"|format(historical.overall.average or 0) }}x</strong>
+        </div>
+
+        <div class="frequency-card">
+            <span>Highest Recorded</span>
+            <strong>{{ "%.2f"|format(historical.overall.highest or 0) }}x</strong>
+        </div>
+
+        <div class="frequency-card">
+            <span>Platforms Analysed</span>
+            <strong>{{ historical.platforms|length }}</strong>
+        </div>
+
+    </div>
+
+    <div class="frequency-divider"></div>
+
+    <div class="panel-header">
+        <div>
+            <h3>Historical Data Coverage</h3>
+            <p>Time range represented in the database</p>
+        </div>
+    </div>
+
+    <div class="recent-comparison">
+        <div>
+            <span>First recorded round (UTC)</span>
+            <strong>{{ historical.coverage.first_record or "—" }}</strong>
+        </div>
+
+        <div>
+            <span>Last recorded round (UTC)</span>
+            <strong>{{ historical.coverage.last_record or "—" }}</strong>
+        </div>
+    </div>
+
+    <div class="frequency-divider"></div>
+
+    <div class="panel-header">
+        <div>
+            <h3>Platform Comparison</h3>
+            <p>Historical multiplier statistics for each platform</p>
+        </div>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table class="historical-data-table">
+            <thead>
+                <tr>
+                    <th>Platform</th>
+                    <th>Rounds</th>
+                    <th>Average</th>
+                    <th>Highest</th>
+                    <th>2x or higher</th>
+                    <th>5x or higher</th>
+                    <th>10x or higher</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for platform in historical.platforms %}
+                <tr>
+                    <td><strong>{{ platform.app }}</strong></td>
+                    <td>{{ "{:,}".format(platform.total) }}</td>
+                    <td>{{ "%.2f"|format(platform.average or 0) }}x</td>
+                    <td>{{ "%.2f"|format(platform.highest or 0) }}x</td>
+                    <td>
+                        {{ "%.2f"|format(platform.above_2 / platform.total * 100) }}%
+                    </td>
+                    <td>
+                        {{ "%.2f"|format(platform.above_5 / platform.total * 100) }}%
+                    </td>
+                    <td>
+                        {{ "%.2f"|format(platform.above_10 / platform.total * 100) }}%
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="frequency-divider"></div>
+
+    <div class="panel-header">
+        <div>
+            <h3>Daily Multiplier Trends</h3>
+            <p>Recent daily results across the four platforms</p>
+        </div>
+        <span class="demo-tag">DAILY ANALYSIS</span>
+    </div>
+
+    <div class="historical-chart-container">
+        <div class="chart-heading">
+            <h4>Daily Average Multiplier by Platform</h4>
+            <p>Comparison of daily average multipliers across recorded platforms</p>
+        </div>
+
+        <div class="historical-chart-wrapper">
+            <canvas id="historicalDailyChart"></canvas>
+        </div>
+    </div>
+
+    {% if historical.daily_trends %}
+
+    <div style="overflow-x:auto;">
+        <table class="historical-data-table">
+            <thead>
+                <tr>
+                    <th>Date (UTC)</th>
+                    <th>Platform</th>
+                    <th>Rounds</th>
+                    <th>Average</th>
+                    <th>2x+</th>
+                    <th>5x+</th>
+                    <th>10x+</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for day in historical.daily_trends[-20:]|reverse %}
+                <tr>
+                    <td>{{ day.day }}</td>
+                    <td>{{ day.app }}</td>
+                    <td>{{ "{:,}".format(day.rounds) }}</td>
+                    <td>{{ "%.2f"|format(day.average or 0) }}x</td>
+                    <td>{{ "%.2f"|format(day.above_2) }}%</td>
+                    <td>{{ "%.2f"|format(day.above_5) }}%</td>
+                    <td>{{ "%.2f"|format(day.above_10) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <p>No daily trend records are available.</p>
+    {% endif %}
+
+    <div class="risk-disclaimer">
+        Historical frequencies and averages describe recorded outcomes.
+        They are not predictions of future rounds. Differences between
+        platforms do not establish that one platform is more predictable.
+    </div>
+
+    {% else %}
+
+    <div class="risk-message">
+        <div class="risk-shield">!</div>
+        <div>
+            <strong>Historical database unavailable</strong>
+            <p>{{ historical.message }}</p>
+        </div>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+
+{% if historical.available %}
+<script>
+    window.historicalDailyChartData = {{ historical.daily_chart | tojson }};
+</script>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/analysis.js') }}"></script>
+
+{% endblock %}

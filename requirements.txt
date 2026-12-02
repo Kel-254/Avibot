@@ -1,0 +1,11 @@
+
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+python-dotenv
+numpy
+pandas
+scipy
+pytesseract
+Pillow
+gunicorn

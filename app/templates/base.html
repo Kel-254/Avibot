@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}AVI BOT | Intelligence{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="plane-icon">✈</i>
+            </div>
+
+            <div>
+                <h2>AVI<span>BOT</span></h2>
+                <small>INTELLIGENCE</small>
+            </div>
+
+            <button class="close-sidebar" id="closeSidebar"
+                    aria-label="Close menu">×</button>
+        </div>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="navigation">
+            <a href="{{ url_for('main.index') }}"
+               class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('main.analysis') }}"
+               class="nav-link {% if request.endpoint == 'main.analysis' %}active{% endif %}">
+                <span>⌁</span> Statistical Analysis
+            </a>
+
+            <a href="{{ url_for('main.prediction') }}"
+               class="nav-link {% if request.endpoint == 'main.prediction' %}active{% endif %}">
+                <span>◎</span> Prediction Engine
+            </a>
+
+            <a href="{{ url_for('main.model_evaluation') }}"
+               class="nav-link {% if request.endpoint == 'main.model_evaluation' %}active{% endif %}">
+                <span>◫</span> Model Evaluation
+            </a>
+
+            <a href="{{ url_for('main.history') }}"
+               class="nav-link {% if request.endpoint == 'main.history' %}active{% endif %}">
+                <span>◷</span> Game History
+            </a>
+
+            <a href="{{ url_for('main.observation') }}"
+               class="nav-link {% if request.endpoint == 'main.observation' %}active{% endif %}">
+                <span>◉</span> Live Observation
+            </a>
+
+            <a href="{{ url_for('main.risk') }}"
+               class="nav-link {% if request.endpoint == 'main.risk' %}active{% endif %}">
+                <span>◇</span> Risk Management
+            </a>
+        </nav>
+
+        <div class="sidebar-label tools-label">SYSTEM</div>
+
+        <nav class="navigation">
+            <a href="#connection" class="nav-link">
+                <span>⌘</span> Platform Connections
+            </a>
+
+            <a href="{{ url_for('main.settings') }}"
+               class="nav-link {% if request.endpoint == 'main.settings' %}active{% endif %}">
+                <span>⚙</span> Settings
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Operational</strong>
+                    <small>Local environment</small>
+                </div>
+            </div>
+
+            <div class="version">AVI BOT v1.0.0</div>
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button class="menu-button" id="menuButton"
+                        aria-label="Open menu">☰</button>
+
+                <div>
+                    <div class="breadcrumb">Workspace / {{ page_name|default('Dashboard') }}</div>
+                    <div class="page-heading">
+                        {% block page_heading %}Intelligence Overview{% endblock %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div class="connection-indicator">
+                    <span class="status-dot"></span>
+                    Offline analysis
+                </div>
+
+                <div class="profile">
+                    <div class="profile-avatar">AI</div>
+                    <div class="profile-info">
+                        <strong>Personal Workspace</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+            </div>
+
+        </header>
+
+        <div class="dashboard-content">
+
+            {% block content %}{% endblock %}
+
+            <footer class="footer">
+                <span>© 2026 AVI BOT Intelligence</span>
+                <span>Built for statistical research and responsible analysis.</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

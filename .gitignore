@@ -1,0 +1,35 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+
+# Secrets
+.env
+.env.*
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# All local data (historical and live)
+data/
+
+# Local instance data
+instance/
+
+# Screenshots and uploads
+*.png
+*.jpg
+*.jpeg
+*.bmp
+*.webp
+
+# Temporary files
+*.log

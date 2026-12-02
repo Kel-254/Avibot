@@ -1,0 +1,801 @@
+
+{% extends "base.html" %}
+
+{% block title %}AVI BOT | Live Observation{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <span class="prediction-eyebrow">DATA COLLECTION</span>
+        <h1>Live Observation</h1>
+        <p>Record and monitor Aviator multiplier observations across platforms.</p>
+    </div>
+</div>
+
+{% if message %}
+<div class="observation-alert {{ message_type }}">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- PLATFORM SELECTOR -->
+<section class="observation-panel">
+    <div class="observation-panel-heading">
+        <div>
+            <span class="prediction-eyebrow">DATA SOURCE</span>
+            <h3>Select Platform</h3>
+        </div>
+        <span class="observation-number">01</span>
+    </div>
+
+    <p class="observation-description">
+        Choose the platform whose observations you want to manage.
+        Each platform has its own separate database.
+    </p>
+
+    <form method="GET" action="{{ url_for('main.observation') }}">
+        <label for="platform">Observation Platform</label>
+
+        <select
+            name="platform"
+            id="platform"
+            required
+            style="width:100%; padding:12px; margin:10px 0 15px;"
+        >
+            <option value="1XBET"
+                {% if selected_platform == '1XBET' %}selected{% endif %}>
+                1XBET
+            </option>
+
+            <option value="BETIKA"
+                {% if selected_platform == 'BETIKA' %}selected{% endif %}>
+                BETIKA
+            </option>
+        </select>
+
+        <button type="submit" class="observation-submit-button">
+            Load Selected Platform
+        </button>
+    </form>
+</section>
+
+<!-- SUMMARY CARDS -->
+<div class="observation-summary-grid">
+
+    <div class="observation-stat-card">
+        <span>Total Observations</span>
+        <h2>{{ summary.total_observations or 0 }}</h2>
+        <small>Recorded rounds</small>
+    </div>
+
+    <div class="observation-stat-card">
+        <span>Genuine Average</span>
+        <h2>{{ "%.2f"|format(summary.average_multiplier or 0) }}x</h2>
+        <small>Verified observations only</small>
+    </div>
+
+    <div class="observation-stat-card">
+        <span>Unverified Records</span>
+        <h2>{{ summary.unverified_observations or 0 }}</h2>
+        <small>Awaiting verification</small>
+    </div>
+
+    <div class="observation-stat-card">
+        <span>Genuine Records</span>
+        <h2>{{ summary.genuine_observations or 0 }}</h2>
+        <small>Approved observations</small>
+    </div>
+
+</div>
+
+<div class="observation-main-grid">
+
+    <!-- MANUAL OBSERVATION ENTRY -->
+    <section class="observation-panel">
+        <div class="observation-panel-heading">
+            <div>
+                <span class="prediction-eyebrow">MANUAL ENTRY</span>
+                <h3>Record Multiplier</h3>
+            </div>
+            <span class="observation-number">02</span>
+        </div>
+
+        <p class="observation-description">
+            Enter the multiplier displayed after an Aviator round ends
+            on {{ selected_platform }}.
+        </p>
+
+        <form method="POST" action="{{ url_for('main.observation') }}">
+            <input type="hidden" name="platform" value="{{ selected_platform }}">
+
+            <label for="multiplier">Crash Multiplier</label>
+
+            <div class="observation-input-wrapper">
+                <input
+                    type="number"
+                    id="multiplier"
+                    name="multiplier"
+                    step="any"
+                    min="0.01"
+                    placeholder="e.g. 2.45"
+                    required
+                >
+                <span>x</span>
+            </div>
+
+            <button type="submit" class="observation-submit-button">
+                Save Observation
+            </button>
+        </form>
+
+        <div class="observation-thresholds">
+            <div>
+                <span>Genuine rounds ≥ 2x</span>
+                <strong>{{ summary.rounds_at_least_2x or 0 }}</strong>
+            </div>
+
+            <div>
+                <span>Genuine rounds ≥ 5x</span>
+                <strong>{{ summary.rounds_at_least_5x or 0 }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- DATA OVERVIEW -->
+    <section class="observation-panel">
+        <div class="observation-panel-heading">
+            <div>
+                <span class="prediction-eyebrow">COLLECTION STATUS</span>
+                <h3>Data Overview</h3>
+            </div>
+            <span class="observation-number">03</span>
+        </div>
+
+        <div class="observation-overview">
+            <div>
+                <span>Platform</span>
+                <strong>{{ selected_platform }}</strong>
+            </div>
+
+            <div>
+                <span>Collection Method</span>
+                <strong>Manual / Bulk</strong>
+            </div>
+
+            <div>
+                <span>Database</span>
+                <strong>Separate SQLite Database</strong>
+            </div>
+
+            <div>
+                <span>Recent Records Displayed</span>
+                <strong>{{ observations|length }}</strong>
+            </div>
+        </div>
+
+        <p class="observation-note">
+            These statistics describe observations collected from
+            {{ selected_platform }} only. They are not predictions
+            of future rounds.
+        </p>
+    </section>
+
+</div>
+
+
+<!-- SCREENSHOT OCR -->
+<section class="observation-panel observation-ocr-panel">
+
+    <div class="observation-panel-heading">
+        <div>
+            <span class="prediction-eyebrow">SCREENSHOT RECOGNITION</span>
+            <h3>Extract Multipliers from Screenshot</h3>
+        </div>
+        <span class="observation-number">04</span>
+    </div>
+
+    <p class="observation-description">
+        Upload a screenshot of a completed {{ selected_platform }}
+        Aviator round. AVI BOT will attempt to identify the displayed
+        crash multiplier.
+    </p>
+
+    <form
+        method="POST"
+        action="{{ url_for('main.observation_ocr') }}"
+        enctype="multipart/form-data"
+    >
+        <input
+            type="hidden"
+            name="platform"
+            value="{{ selected_platform }}"
+        >
+
+        <label for="screenshot">Select Screenshot</label>
+
+        <input
+            type="file"
+            id="screenshot"
+            name="screenshot"
+            accept=".png,.jpg,.jpeg,.bmp,.webp"
+            required
+        >
+
+        <p class="observation-note">
+            Supported formats: PNG, JPG, JPEG, BMP and WEBP.
+            Maximum file size: 5 MB.
+        </p>
+
+        <button type="submit" class="observation-submit-button">
+            Analyse Screenshot
+        </button>
+    </form>
+
+    {% if ocr_result %}
+
+    <div class="observation-ocr-results">
+
+        <h4>OCR Analysis Results</h4>
+
+{% set confidence = ocr_result.ocr_confidence|default(none, true) %}
+
+<div class="observation-overview">
+    <div>
+        <span>Selected Platform</span>
+        <strong>{{ selected_platform }}</strong>
+    </div>
+
+    <div>
+        <span>OCR Recognition Confidence</span>
+
+        {% if confidence is not none and confidence >= 85 %}
+            <strong class="ocr-confidence high">
+                {{ "%.2f"|format(confidence) }}% — HIGH
+            </strong>
+
+        {% elif confidence is not none and confidence >= 60 %}
+            <strong class="ocr-confidence medium">
+                {{ "%.2f"|format(confidence) }}% — MEDIUM
+            </strong>
+
+        {% elif confidence is not none and confidence > 0 %}
+            <strong class="ocr-confidence low">
+                {{ "%.2f"|format(confidence) }}% — LOW
+            </strong>
+
+        {% else %}
+            <strong class="ocr-confidence unavailable">
+                Unavailable
+            </strong>
+        {% endif %}
+    </div>
+
+    <div>
+        <span>Recognition Method</span>
+        <strong>{{ ocr_result.ocr_method|replace('_', ' ')|title }}</strong>
+    </div>
+
+    <div>
+        <span>Detected Candidates</span>
+        <strong>{{ ocr_result.candidate_count }}</strong>
+    </div>
+</div>
+
+
+        {% if ocr_result.multipliers %}
+
+            <h4>Detected Multiplier Candidates</h4>
+
+
+            <ul class="observation-ocr-candidate-list">
+                {% for multiplier in ocr_result.multipliers %}
+                <li>
+                    <div>
+                        <strong>{{ "%.2f"|format(multiplier) }}x</strong>
+                    </div>
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('main.approve_ocr_observation') }}"
+                    >
+                        <input
+                            type="hidden"
+                            name="platform"
+                            value="{{ selected_platform }}"
+                        >
+
+                        <input
+                            type="hidden"
+                            name="candidate_index"
+                            value="{{ loop.index0 }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="observation-submit-button"
+                        >
+                            Approve &amp; Save
+                        </button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+
+            <div class="observation-empty">
+                <h4>No Multiplier Detected</h4>
+                <p>
+                    Try a clearer screenshot showing the completed
+                    round's crash multiplier.
+                </p>
+            </div>
+
+        {% endif %}
+
+        <div class="observation-note">
+            <strong>Human verification required.</strong>
+            <p>
+                OCR confidence measures text-recognition confidence,
+                not the accuracy of the extracted multiplier.
+                Check the screenshot before approving any observation.
+            </p>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+<!-- BULK OBSERVATION ENTRY -->
+<section class="observation-panel observation-bulk-panel">
+
+    <div class="observation-panel-heading">
+        <div>
+            <span class="prediction-eyebrow">BULK DATA ENTRY</span>
+            <h3>Record Multiple Rounds</h3>
+        </div>
+        <span class="observation-number">04</span>
+    </div>
+
+    <p class="observation-description">
+        Enter several {{ selected_platform }} multiplier observations
+        at once. Put each observation on a separate line.
+    </p>
+
+    <form method="POST" action="{{ url_for('main.observation') }}">
+        <input type="hidden" name="platform" value="{{ selected_platform }}">
+        <input type="hidden" name="entry_mode" value="bulk">
+
+        <label for="bulk_observations">
+            Multiplier Records
+        </label>
+
+        <textarea
+            id="bulk_observations"
+            name="bulk_observations"
+            rows="7"
+            placeholder="2.45&#10;3.75,2026-11-23T10:32:00+00:00&#10;1.28"
+            required
+        >{{ bulk_text or '' }}</textarea>
+
+        <div class="observation-note">
+            <strong>Format:</strong>
+            <p>
+                One multiplier per line, or a multiplier followed by
+                a comma and an ISO timestamp.
+            </p>
+            <p>
+                If you omit a timestamp, the system uses the entry time.
+                Do not use that timestamp as the exact time of an earlier round.
+            </p>
+        </div>
+
+        <button type="submit" class="observation-submit-button">
+            Save Multiple Observations
+        </button>
+    </form>
+
+</section>
+
+<!-- OBSERVATION VERIFICATION -->
+<section class="observation-panel observation-verification-panel">
+
+    <div class="observation-panel-heading">
+        <div>
+            <span class="prediction-eyebrow">DATA QUALITY CONTROL</span>
+            <h3>Pending Verification</h3>
+        </div>
+        <span class="observation-number">05</span>
+    </div>
+
+    <p class="observation-description">
+        Review unverified {{ selected_platform }} observations and confirm
+        their authenticity before they are included in genuine-data analysis.
+    </p>
+
+    {% set pending_observations = observations
+        | selectattr('data_status', 'equalto', 'unverified')
+        | list %}
+
+    {% if pending_observations %}
+
+        <div class="observation-verification-list">
+
+            {% for item in pending_observations %}
+
+            <div class="observation-verification-card">
+
+                <div class="observation-verification-header">
+                    <div>
+                        <span class="observation-record-id">
+                            RECORD #{{ item.id }}
+                        </span>
+
+                        <h4>
+                            {{ "%.2f"|format(item.multiplier) }}x
+                        </h4>
+
+                        <small>
+                            {{ item.captured_at }} UTC
+                        </small>
+                    </div>
+
+                    <span class="observation-status unverified">
+                        UNVERIFIED
+                    </span>
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('main.observation') }}"
+                    class="observation-verification-form"
+                >
+                    <input type="hidden" name="platform" value="{{ selected_platform }}">
+
+                    <input
+                        type="hidden"
+                        name="entry_mode"
+                        value="verify"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="observation_id"
+                        value="{{ item.id }}"
+                    >
+
+                    <div>
+                        <label for="verified_by_{{ item.id }}">
+                            Verified By
+                        </label>
+
+                        <input
+                            type="text"
+                            id="verified_by_{{ item.id }}"
+                            name="verified_by"
+                            placeholder="Enter verifier's name"
+                            required
+                        >
+                    </div>
+
+                    <div>
+                        <label for="verification_method_{{ item.id }}">
+                            Verification Method
+                        </label>
+
+                        <select
+                            id="verification_method_{{ item.id }}"
+                            name="verification_method"
+                            required
+                        >
+                            <option value="">Select method</option>
+                            <option value="screenshot">
+                                Screenshot review
+                            </option>
+                            <option value="screen_recording">
+                                Screen recording
+                            </option>
+                            <option value="manual_review">
+                                Manual review
+                            </option>
+                            <option value="other">
+                                Other
+                            </option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="verification_notes_{{ item.id }}">
+                            Verification Notes (Optional)
+                        </label>
+
+                        <textarea
+                            id="verification_notes_{{ item.id }}"
+                            name="verification_notes"
+                            rows="3"
+                            placeholder="Add supporting details..."
+                        ></textarea>
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="observation-submit-button"
+                    >
+                        Verify Observation
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="observation-empty">
+            <h4>No Pending Observations</h4>
+            <p>
+                No unverified observations are currently available
+                in the 20 most recent {{ selected_platform }} records.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+<!-- RECENT OBSERVATIONS -->
+<section class="observation-panel observation-history-panel">
+
+    <div class="observation-panel-heading">
+        <div>
+            <span class="prediction-eyebrow">RECORDED DATA</span>
+            <h3>Recent {{ selected_platform }} Observations</h3>
+        </div>
+        <span class="observation-number">06</span>
+    </div>
+
+    {% if observations %}
+
+    <div class="observation-table-wrapper">
+        <table class="observation-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Platform</th>
+                    <th>Multiplier</th>
+                    <th>Capture Method</th>
+                    <th>Data Status</th>
+                    <th>Captured At (UTC)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in observations %}
+                <tr>
+                    <td>#{{ item.id }}</td>
+
+                    <td>{{ item.platform }}</td>
+
+                    <td class="observation-multiplier">
+                        {{ "%.2f"|format(item.multiplier) }}x
+                    </td>
+
+                    <td>{{ item.capture_method|upper }}</td>
+
+                    <td>
+                        <span class="observation-status {{ item.data_status }}">
+                            {{ item.data_status|upper }}
+                        </span>
+                    </td>
+
+                    <td>{{ item.captured_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+        <div class="observation-empty">
+            <h4>No observations recorded yet</h4>
+            <p>
+                Your {{ selected_platform }} multiplier observations
+                will appear here.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+<!-- OCR OBSERVATION HISTORY -->
+<section class="observation-panel observation-history-panel">
+
+    <div class="observation-panel-heading">
+        <div>
+            <span class="prediction-eyebrow">SCREENSHOT RECORDS</span>
+            <h3>{{ selected_platform }} OCR Observation History</h3>
+        </div>
+        <span class="observation-number">07</span>
+    </div>
+
+    <p class="observation-description">
+        Review all screenshot-derived multipliers, recognition confidence
+        and verification status.
+    </p>
+
+    <!-- DATE FILTERS -->
+    <form method="GET" action="{{ url_for('main.observation') }}"
+          class="ocr-filter-form">
+
+        <input type="hidden" name="platform"
+               value="{{ selected_platform }}">
+
+        <div class="ocr-filter-field">
+            <label for="ocr-start-date">Start date</label>
+            <input type="date"
+                   id="ocr-start-date"
+                   name="start_date"
+                   value="{{ ocr_history.start_date }}">
+        </div>
+
+        <div class="ocr-filter-field">
+            <label for="ocr-end-date">End date</label>
+            <input type="date"
+                   id="ocr-end-date"
+                   name="end_date"
+                   value="{{ ocr_history.end_date }}">
+        </div>
+
+        <button type="submit" class="observation-button">
+            Filter records
+        </button>
+
+        <a href="{{ url_for('main.observation',
+                            platform=selected_platform) }}"
+           class="observation-button secondary">
+            Clear filters
+        </a>
+    </form>
+
+    <!-- RECORD SUMMARY -->
+    <p class="observation-description">
+        Showing {{ ocr_history.records|length }}
+        of {{ ocr_history.total_records }} OCR records.
+    </p>
+
+    {% if ocr_history.records %}
+
+    <div class="observation-table-wrapper">
+        <table class="observation-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Multiplier</th>
+                    <th>OCR Confidence</th>
+                    <th>Capture Time (UTC)</th>
+                    <th>Data Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in ocr_history.records %}
+                <tr>
+                    <td>#{{ item.id }}</td>
+
+                    <td class="observation-multiplier">
+                        {{ "%.2f"|format(item.multiplier) }}x
+                    </td>
+
+                    <td>
+                        {% if item.ocr_confidence is not none %}
+                            {% set confidence = item.ocr_confidence * 100 %}
+
+                            {% if confidence >= 85 %}
+                                <span class="ocr-confidence high">
+                                    {{ "%.2f"|format(confidence) }}% HIGH
+                                </span>
+                            {% elif confidence >= 60 %}
+                                <span class="ocr-confidence medium">
+                                    {{ "%.2f"|format(confidence) }}% MEDIUM
+                                </span>
+                            {% else %}
+                                <span class="ocr-confidence low">
+                                    {{ "%.2f"|format(confidence) }}% LOW
+                                </span>
+                            {% endif %}
+                        {% else %}
+                            <span class="ocr-confidence unavailable">
+                                Unavailable
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ item.captured_at }}</td>
+
+                    <td>
+                        <span class="observation-status {{ item.data_status }}">
+                            {{ item.data_status|upper }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="observation-empty">
+        <h4>No OCR observations found</h4>
+        <p>
+            No screenshot records match your selected date range
+            for {{ selected_platform }}.
+        </p>
+    </div>
+
+    {% endif %}
+
+    <!-- PAGINATION -->
+    {% if ocr_history.total_pages > 1 %}
+
+    <div class="ocr-pagination">
+
+        {% if ocr_history.page > 1 %}
+        <a href="{{ url_for('main.observation',
+                            platform=selected_platform,
+                            start_date=ocr_history.start_date,
+                            end_date=ocr_history.end_date,
+                            ocr_page=ocr_history.page - 1) }}">
+            Previous
+        </a>
+        {% endif %}
+
+        <span>
+            Page {{ ocr_history.page }}
+            of {{ ocr_history.total_pages }}
+        </span>
+
+        {% if ocr_history.page < ocr_history.total_pages %}
+        <a href="{{ url_for('main.observation',
+                            platform=selected_platform,
+                            start_date=ocr_history.start_date,
+                            end_date=ocr_history.end_date,
+                            ocr_page=ocr_history.page + 1) }}">
+            Next
+        </a>
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const alerts = document.querySelectorAll(".observation-alert");
+
+    alerts.forEach(function (alert) {
+        setTimeout(function () {
+            alert.classList.add("alert-fade-out");
+
+            setTimeout(function () {
+                alert.remove();
+            }, 500);
+
+        }, 5000);
+    });
+});
+</script>
+
+
+{% endblock %}

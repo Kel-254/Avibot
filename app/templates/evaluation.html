@@ -1,0 +1,166 @@
+
+{% extends "base.html" %}
+
+{% block title %}AVI BOT | Results & Performance{% endblock %}
+
+{% block page_heading %}Results & Performance{% endblock %}
+
+{% block content %}
+
+<section class="prediction-section evaluation-section">
+
+    <div class="prediction-section-heading">
+        <div>
+            <span class="prediction-eyebrow">HOW WELL IT PERFORMS</span>
+            <h3>AVI BOT Results</h3>
+            <p>See how closely AVI BOT's estimates match recorded results.</p>
+        </div>
+
+        <span class="evaluation-indicator">
+            <span class="evaluation-dot"></span>
+            {% if validation.available %}
+                Results available
+            {% else %}
+                Results unavailable
+            {% endif %}
+        </span>
+    </div>
+
+    {% if validation.available %}
+
+    <div class="evaluation-content">
+        <div class="evaluation-icon"><span>◎</span></div>
+        <p>
+            AVI BOT compares earlier game results with later recorded
+            results to check how closely its estimates match.
+            This helps us understand historical patterns, but does
+            not guarantee or predict the next crash.
+        </p>
+    </div>
+
+    <div class="evaluation-stats">
+
+        <div class="evaluation-stat-card">
+            <span>PAST ROUNDS</span>
+            <strong>{{ "{:,}".format(validation.training_rounds) }}</strong>
+            <small>Used to calculate the estimates</small>
+        </div>
+
+        <div class="evaluation-stat-card">
+            <span>CHECKED ROUNDS</span>
+            <strong>{{ "{:,}".format(validation.testing_rounds) }}</strong>
+            <small>Used to check the estimates</small>
+        </div>
+
+        <div class="evaluation-stat-card">
+            <span>TOTAL RECORDS</span>
+            <strong>{{ "{:,}".format(validation.total_rounds) }}</strong>
+            <small>All available historical rounds</small>
+        </div>
+
+    </div>
+
+    <div class="evaluation-results">
+
+        <span class="prediction-eyebrow">OVERALL RESULTS</span>
+        <h4>How Close Were the Estimates?</h4>
+
+        <div class="table-responsive">
+            <table class="evaluation-table">
+                <thead>
+                    <tr>
+                        <th>Target</th>
+                        <th>Past Estimate</th>
+                        <th>Actual Result</th>
+                        <th>Difference</th>
+                        <th>Probability Score</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for threshold, result in validation.overall.items() %}
+                    <tr>
+                        <td><strong>{{ threshold }}</strong></td>
+                        <td>{{ result.training_frequency }}%</td>
+                        <td>{{ result.testing_frequency }}%</td>
+                        <td>{{ result.absolute_error_pp }} pp</td>
+                        <td>{{ result.brier_score }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="evaluation-note">
+            A smaller difference means the past estimate was closer
+            to the actual result. A lower probability score is also
+            better.
+        </p>
+
+    </div>
+
+    <div class="evaluation-results">
+
+        <span class="prediction-eyebrow">PLATFORM RESULTS</span>
+        <h4>Results by Platform</h4>
+
+        {% for platform, data in validation.platforms.items() %}
+
+        <div class="platform-evaluation">
+
+            <h5>{{ platform }}</h5>
+
+            <p>
+                Past rounds: {{ "{:,}".format(data.training_rounds) }}
+                |
+                Checked rounds: {{ "{:,}".format(data.testing_rounds) }}
+            </p>
+
+            <div class="table-responsive">
+                <table class="evaluation-table">
+                    <thead>
+                        <tr>
+                            <th>Target</th>
+                            <th>Past Estimate</th>
+                            <th>Actual Result</th>
+                            <th>Difference</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for threshold, result in data.thresholds.items() %}
+                        <tr>
+                            <td>{{ threshold }}</td>
+                            <td>{{ result.training_frequency }}%</td>
+                            <td>{{ result.testing_frequency }}%</td>
+                            <td>{{ result.absolute_error_pp }} pp</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <p class="evaluation-note">
+        AVI BOT uses earlier recorded rounds to calculate estimates
+        and later rounds to check them. These results show how well
+        historical patterns matched the checked data. They are not
+        betting signals or guarantees about future rounds.
+    </p>
+
+    {% else %}
+
+    <div class="evaluation-content">
+        <p>{{ validation.message }}</p>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

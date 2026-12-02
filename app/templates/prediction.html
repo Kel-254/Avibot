@@ -1,0 +1,805 @@
+
+{% extends "base.html" %}
+
+{% block title %}AVI BOT | Prediction Engine{% endblock %}
+
+{% block page_heading %}Prediction Engine{% endblock %}
+
+{% block content %}
+
+<div class="prediction-page">
+
+    <!-- PAGE INTRODUCTION -->
+    <section class="prediction-hero">
+        <div class="prediction-hero-content">
+            <span class="prediction-eyebrow">AVI BOT INTELLIGENCE</span>
+            <h2>Prediction Engine</h2>
+            <p>
+                Explore historical Aviator outcomes, examine probability
+                distributions and evaluate experimental statistical models.
+                Every estimate is measured against recorded results.
+            </p>
+        </div>
+
+        <div class="prediction-hero-icon">
+            <span>AI</span>
+        </div>
+    </section>
+
+    <!-- MODEL OVERVIEW -->
+    <section class="prediction-overview">
+
+        <div class="prediction-stat-card">
+            <div class="prediction-stat-top">
+                <span class="prediction-stat-label">ROUNDS AVAILABLE</span>
+                <span class="prediction-stat-icon">01</span>
+            </div>
+
+            <strong class="prediction-stat-value" id="predictionTotal">—</strong>
+
+            <span class="prediction-stat-description">
+                Historical observations
+            </span>
+        </div>
+
+        <div class="prediction-stat-card">
+            <div class="prediction-stat-top">
+                <span class="prediction-stat-label">MODEL STATUS</span>
+                <span class="prediction-stat-icon">02</span>
+            </div>
+
+            <span class="prediction-status status-pending" id="modelStatus">
+                Awaiting validation
+            </span>
+
+            <span class="prediction-stat-description">
+                Experimental statistical model
+            </span>
+        </div>
+
+        <div class="prediction-stat-card">
+            <div class="prediction-stat-top">
+                <span class="prediction-stat-label">VALIDATION</span>
+                <span class="prediction-stat-icon">03</span>
+            </div>
+
+            <strong class="prediction-validation-value" id="validationStatus">
+                Not tested
+            </strong>
+
+            <span class="prediction-stat-description">
+                Out-of-sample performance
+            </span>
+        </div>
+
+    </section>
+
+    <!-- HISTORICAL PROBABILITY ANALYSIS -->
+    <section class="prediction-section">
+
+        <div class="prediction-section-heading">
+            <div>
+                <span class="prediction-eyebrow">STATISTICAL INSIGHTS</span>
+                <h3>Historical Probability Estimates</h3>
+                <p>
+                    Historical frequency of recorded multipliers reaching
+                    selected thresholds. These are not next-round predictions.
+                </p>
+            </div>
+
+            <span class="prediction-section-tag">HISTORICAL DATA</span>
+        </div>
+
+        <div class="prediction-probability-grid">
+
+            <div class="probability-card">
+                <span class="probability-label">2x OR HIGHER</span>
+                <strong id="prediction2x">—</strong>
+                <span class="probability-description">
+                    Historical occurrence
+                </span>
+            </div>
+
+            <div class="probability-card">
+                <span class="probability-label">5x OR HIGHER</span>
+                <strong id="prediction5x">—</strong>
+                <span class="probability-description">
+                    Historical occurrence
+                </span>
+            </div>
+
+            <div class="probability-card">
+                <span class="probability-label">10x OR HIGHER</span>
+                <strong id="prediction10x">—</strong>
+                <span class="probability-description">
+                    Historical occurrence
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- HISTORICAL PATTERN INTELLIGENCE -->
+    <section class="prediction-section historical-pattern-section">
+
+        <div class="prediction-section-heading">
+            <div>
+                <span class="prediction-eyebrow">DATA INTELLIGENCE</span>
+                <h3>Historical Pattern Intelligence</h3>
+                <p>
+                    Statistical characteristics and recent multiplier
+                    distributions across recorded platforms.
+                </p>
+            </div>
+
+            <span class="prediction-section-tag">PLATFORM ANALYSIS</span>
+        </div>
+
+        {% if features.available and features.platforms %}
+
+            <div class="pattern-summary">
+                <strong>{{ "{:,}".format(features.total_rounds) }}</strong>
+                <span>Historical rounds analysed across all platforms</span>
+            </div>
+
+
+<!-- ROLLING HISTORICAL ANALYSIS -->
+<div class="evaluation-results rolling-analysis-section">
+
+    <span class="prediction-eyebrow">RECENT ROUND ANALYSIS</span>
+    <h4>Recent Multiplier Frequencies</h4>
+
+    <p>
+        Compare how frequently different multipliers appeared
+        in the latest recorded rounds.
+    </p>
+
+    {% if rolling.available %}
+
+    <!-- OVERALL RECENT RESULTS -->
+    <div class="platform-evaluation">
+
+        <h5>All Platforms Combined</h5>
+
+        <div class="table-responsive">
+            <table class="evaluation-table">
+                <thead>
+                    <tr>
+                        <th>Recent Rounds</th>
+                        <th>2x or Higher</th>
+                        <th>5x or Higher</th>
+                        <th>10x or Higher</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for window in rolling.windows %}
+                    {% set result = rolling.analysis.overall[window] %}
+
+                    <tr>
+                        <td><strong>{{ window }}</strong></td>
+                        <td>{{ result.thresholds["2x"].percentage }}%</td>
+                        <td>{{ result.thresholds["5x"].percentage }}%</td>
+                        <td>{{ result.thresholds["10x"].percentage }}%</td>
+                    </tr>
+
+                    {% endfor %}
+
+                    {% set all_time_result = rolling.analysis.overall["all_time"] %}
+
+                    <tr>
+                        <td>
+                            <strong>All-Time ({{ "{:,}".format(all_time_result.rounds) }} rounds)</strong>
+                        </td>
+                        <td>{{ all_time_result.thresholds["2x"].percentage }}%</td>
+                        <td>{{ all_time_result.thresholds["5x"].percentage }}%</td>
+                        <td>{{ all_time_result.thresholds["10x"].percentage }}%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- INDIVIDUAL PLATFORM RESULTS -->
+    {% for platform, windows in rolling.analysis.platforms.items() %}
+
+    <div class="platform-evaluation">
+
+        <h5>{{ platform }}</h5>
+
+        <div class="table-responsive">
+            <table class="evaluation-table">
+                <thead>
+                    <tr>
+                        <th>Recent Rounds</th>
+                        <th>2x or Higher</th>
+                        <th>5x or Higher</th>
+                        <th>10x or Higher</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for window in rolling.windows %}
+                    {% set result = windows[window] %}
+
+                    <tr>
+                        <td><strong>{{ window }}</strong></td>
+                        <td>{{ result.thresholds["2x"].percentage }}%</td>
+                        <td>{{ result.thresholds["5x"].percentage }}%</td>
+                        <td>{{ result.thresholds["10x"].percentage }}%</td>
+                    </tr>
+
+                    {% endfor %}
+
+                    {% set all_time_result = windows["all_time"] %}
+
+                    <tr>
+                        <td>
+                            <strong>All-Time ({{ "{:,}".format(all_time_result.rounds) }} rounds)</strong>
+                        </td>
+                        <td>{{ all_time_result.thresholds["2x"].percentage }}%</td>
+                        <td>{{ all_time_result.thresholds["5x"].percentage }}%</td>
+                        <td>{{ all_time_result.thresholds["10x"].percentage }}%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+    <div class="pattern-disclaimer">
+        These percentages describe recent recorded outcomes.
+        They do not predict the next round or guarantee future results.
+    </div>
+
+    {% else %}
+
+    <div class="evaluation-content">
+        <p>
+            Recent round analysis is currently unavailable.
+            Check the historical database and try again.
+        </p>
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- MULTIPLIER DISTRIBUTION ANALYSIS -->
+<div class="evaluation-results distribution-analysis-section">
+
+    <span class="prediction-eyebrow">MULTIPLIER DISTRIBUTION</span>
+
+    <h4>Historical Multiplier Distribution</h4>
+
+    <p>
+        Explore how frequently different multiplier ranges and
+        individual multiplier values appeared in recorded rounds.
+    </p>
+
+    {% if distribution.available %}
+
+        <!-- INTERACTIVE MULTIPLIER DISTRIBUTION CHART -->
+<div class="distribution-chart-card">
+
+    <div class="distribution-chart-heading">
+        <div>
+            <span class="prediction-eyebrow">DATA VISUALISATION</span>
+            <h5>Historical Multiplier Distribution</h5>
+            <p>All platforms combined · Complete historical dataset</p>
+        </div>
+        <span class="chart-number">04</span>
+    </div>
+
+    <div class="distribution-chart-wrapper">
+        <canvas id="historicalMultiplierDistributionChart"></canvas>
+    </div>
+
+</div>
+
+        <!-- ALL PLATFORMS COMBINED -->
+        <div class="platform-evaluation">
+
+            <h5>All Platforms Combined</h5>
+
+            {% for scope_name, scope_data in distribution.analysis.overall.items() %}
+
+                <h6>
+                    {% if scope_name == 'all_time' %}
+                        Complete Historical Dataset
+                    {% else %}
+                        Latest {{ scope_name }} Rounds
+                    {% endif %}
+                </h6>
+
+                <p>{{ "{:,}".format(scope_data.rounds) }} recorded rounds</p>
+
+                <div class="distribution-bars">
+                    {% for item in scope_data.ranges  %}
+                        <div class="distribution-bar-item">
+                            <span class="distribution-bar-label">
+                                {{ item.label }}
+                            </span>
+                            <div class="distribution-bar-track">
+                                <div class="distribution-bar-fill" style="width: {{ item.percentage }}%"></div>
+                            </div>
+                            <span class="distribution-bar-value">
+                                {{ item.percentage }}%
+                                <small>{{ "{:,}".format(item.count) }}</small>
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="table-responsive">
+                    <table class="evaluation-table">
+                        <thead>
+                            <tr>
+                                <th>Multiplier Range</th>
+                                <th>Frequency</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in scope_data.ranges %}
+                            <tr>
+                                <td>{{ item.label }}</td>
+                                <td>{{ "{:,}".format(item.count) }}</td>
+                                <td>{{ item.percentage }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <h6>Most Frequent Values (Rounded to 2 Decimals)</h6>
+
+                <div class="table-responsive">
+                    <table class="evaluation-table">
+                        <thead>
+                            <tr>
+                                <th>Multiplier</th>
+                                <th>Frequency</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in scope_data.top_values %}
+                            <tr>
+                                <td>{{ "%.2f"|format(item.multiplier) }}x</td>
+                                <td>{{ "{:,}".format(item.count) }}</td>
+                                <td>{{ item.percentage }}%</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3">No records available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- INDIVIDUAL PLATFORM ANALYSIS -->
+        {% for platform, scopes in distribution.analysis.platforms.items() %}
+
+        <div class="platform-evaluation">
+
+            <h5>{{ platform }} — Multiplier Distribution</h5>
+
+            {% for scope_name, scope_data in scopes.items() %}
+
+                <h6>
+                    {% if scope_name == 'all_time' %}
+                        Complete Historical Dataset
+                    {% else %}
+                        Latest {{ scope_name }} Rounds
+                    {% endif %}
+                </h6>
+
+                <p>{{ "{:,}".format(scope_data.rounds) }} recorded rounds</p>
+
+                <div class="distribution-bars">
+
+                    {% for item in scope_data.ranges %}
+
+                    <div class="distribution-bar-item">
+
+                        <span class="distribution-bar-label">
+                            {{ item.label }}
+                        </span>
+
+                        <div class="distribution-bar-track">
+                            <div
+                                class="distribution-bar-fill"
+                                style="width: {{ item.percentage }}%;">
+                            </div>
+                        </div>
+
+                        <span class="distribution-bar-value">
+                            {{ item.percentage }}%
+                            <small>{{ "{:,}".format(item.count) }}</small>
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="table-responsive">
+                    <table class="evaluation-table">
+                        <thead>
+                            <tr>
+                                <th>Multiplier Range</th>
+                                <th>Frequency</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in scope_data.ranges %}
+                            <tr>
+                                <td>{{ item.label }}</td>
+                                <td>{{ "{:,}".format(item.count) }}</td>
+                                <td>{{ item.percentage }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <h6>Most Frequent Values (Rounded to 2 Decimals)</h6>
+
+                <div class="table-responsive">
+                    <table class="evaluation-table">
+                        <thead>
+                            <tr>
+                                <th>Multiplier</th>
+                                <th>Frequency</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in scope_data.top_values %}
+                            <tr>
+                                <td>{{ "%.2f"|format(item.multiplier) }}x</td>
+                                <td>{{ "{:,}".format(item.count) }}</td>
+                                <td>{{ item.percentage }}%</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3">No records available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endfor %}
+
+        <div class="pattern-disclaimer">
+            These figures describe historical outcomes. They do not
+            establish the probability of the next crash or guarantee
+            future results.
+        </div>
+
+    {% else %}
+
+        <div class="evaluation-content">
+            <p>Multiplier distribution data is currently unavailable.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- HISTORICAL ANALYTICS CHARTS -->
+<div class="prediction-charts-grid">
+
+    <!-- PLATFORM THRESHOLD COMPARISON -->
+    <div class="prediction-chart-card">
+        <div class="prediction-chart-heading">
+            <div>
+                <span class="prediction-eyebrow">PLATFORM ANALYSIS</span>
+                <h4>Multiplier Threshold Comparison</h4>
+                <p>Historical frequency across platforms</p>
+            </div>
+            <span class="chart-number">01</span>
+        </div>
+
+        <div class="prediction-chart-wrapper">
+            <canvas id="platformThresholdChart"></canvas>
+        </div>
+    </div>
+
+    <!-- MULTIPLIER DISTRIBUTION -->
+    <div class="prediction-chart-card">
+        <div class="prediction-chart-heading">
+            <div>
+                <span class="prediction-eyebrow">DISTRIBUTION ANALYSIS</span>
+                <h4>Multiplier Distribution</h4>
+                <p>Percentile comparison by platform</p>
+            </div>
+            <span class="chart-number">02</span>
+        </div>
+
+        <div class="prediction-chart-wrapper">
+            <canvas id="multiplierDistributionChart"></canvas>
+        </div>
+    </div>
+
+    <!-- RECENT FREQUENCY COMPARISON -->
+    <div class="prediction-chart-card prediction-chart-wide">
+        <div class="prediction-chart-heading">
+            <div>
+                <span class="prediction-eyebrow">RECENT PERFORMANCE</span>
+                <h4>Recent 2x+ Frequency Comparison</h4>
+                <p>Overall history versus the latest 500 and 100 recorded rounds</p>
+            </div>
+            <span class="chart-number">03</span>
+        </div>
+
+        <div class="prediction-chart-wrapper prediction-chart-large">
+            <canvas id="recentFrequencyChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+
+            <div class="pattern-platform-grid">
+
+                {% for platform, stats in features.platforms.items() %}
+
+                    <div class="pattern-platform-card">
+
+                        <div class="pattern-platform-heading">
+                            <div>
+                                <span class="prediction-eyebrow">
+                                    PLATFORM
+                                </span>
+                                <h4>{{ platform }}</h4>
+                            </div>
+
+                            <span class="pattern-round-count">
+                                {{ "{:,}".format(stats.total_rounds) }} rounds
+                            </span>
+                        </div>
+
+                        <!-- CENTRAL STATISTICS -->
+                        <div class="pattern-metrics-grid">
+
+                            <div class="pattern-metric">
+                                <span>Average</span>
+                                <strong>{{ stats.average }}x</strong>
+                            </div>
+
+                            <div class="pattern-metric">
+                                <span>Median</span>
+                                <strong>{{ stats.median }}x</strong>
+                            </div>
+
+                        </div>
+
+                        <!-- MULTIPLIER DISTRIBUTION -->
+                        <div class="pattern-subsection">
+                            <h5>Multiplier Distribution</h5>
+
+                            <div class="pattern-data-list">
+
+                                <div>
+                                    <span>25th percentile</span>
+                                    <strong>{{ stats.percentiles["25"] }}x</strong>
+                                </div>
+
+                                <div>
+                                    <span>75th percentile</span>
+                                    <strong>{{ stats.percentiles["75"] }}x</strong>
+                                </div>
+
+                                <div>
+                                    <span>90th percentile</span>
+                                    <strong>{{ stats.percentiles["90"] }}x</strong>
+                                </div>
+
+                                <div>
+                                    <span>99th percentile</span>
+                                    <strong>{{ stats.percentiles["99"] }}x</strong>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- HISTORICAL THRESHOLDS -->
+                        <div class="pattern-subsection">
+                            <h5>Overall Threshold Frequencies</h5>
+
+                            <div class="pattern-data-list">
+
+                                <div>
+                                    <span>2x or higher</span>
+                                    <strong>{{ stats.thresholds["2x"] }}%</strong>
+                                </div>
+
+                                <div>
+                                    <span>5x or higher</span>
+                                    <strong>{{ stats.thresholds["5x"] }}%</strong>
+                                </div>
+
+                                <div>
+                                    <span>10x or higher</span>
+                                    <strong>{{ stats.thresholds["10x"] }}%</strong>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- RECENT 100 ROUNDS -->
+                        <div class="pattern-subsection">
+                            <h5>Recent 100 Recorded Rounds</h5>
+
+                            <div class="pattern-data-list">
+
+                                <div>
+                                    <span>2x or higher</span>
+                                    <strong>{{ stats.recent_100["2x"] }}%</strong>
+                                </div>
+
+                                <div>
+                                    <span>5x or higher</span>
+                                    <strong>{{ stats.recent_100["5x"] }}%</strong>
+                                </div>
+
+                                <div>
+                                    <span>10x or higher</span>
+                                    <strong>{{ stats.recent_100["10x"] }}%</strong>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- RECENT 500 ROUNDS -->
+                        <div class="pattern-subsection">
+                            <h5>Recent 500 Recorded Rounds</h5>
+
+                            <div class="pattern-data-list">
+
+                                <div>
+                                    <span>2x or higher</span>
+                                    <strong>{{ stats.recent_500["2x"] }}%</strong>
+                                </div>
+
+                                <div>
+                                    <span>5x or higher</span>
+                                    <strong>{{ stats.recent_500["5x"] }}%</strong>
+                                </div>
+
+                                <div>
+                                    <span>10x or higher</span>
+                                    <strong>{{ stats.recent_500["10x"] }}%</strong>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- HISTORICAL SEQUENCES -->
+                        <div class="pattern-subsection">
+                            <h5>Longest Historical Sequences</h5>
+
+                            <div class="pattern-data-list">
+
+                                <div>
+                                    <span>Below 2x consecutively</span>
+                                    <strong>
+                                        {{ stats.sequences["longest_below_2x"] }}
+                                        rounds
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>At least 5x consecutively</span>
+                                    <strong>
+                                        {{ stats.sequences["longest_at_least_5x"] }}
+                                        rounds
+                                    </strong>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="pattern-disclaimer">
+                These measurements describe recorded historical data.
+                Recent sequences and frequencies do not establish that
+                future outcomes will follow the same patterns.
+            </div>
+
+        {% else %}
+
+            <div class="evaluation-content">
+                <p>
+                    Historical statistical features are currently unavailable.
+                    Check the historical database connection and try again.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- TRANSPARENCY NOTICE -->
+    <section class="prediction-disclaimer">
+        <div class="disclaimer-icon">!</div>
+
+        <div>
+            <h4>Understanding the estimates</h4>
+            <p>
+                Crash-game outcomes are unpredictable. Historical frequencies
+                do not establish what the next multiplier will be.
+                AVI BOT will only describe a model as useful if rigorous
+                out-of-sample testing supports that conclusion.
+            </p>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+{% if baseline.available %}
+<script>
+    window.aviBotHistoricalBaseline = {{ baseline | tojson }};
+</script>
+{% else %}
+<script>
+    window.aviBotHistoricalBaseline = null;
+</script>
+{% endif %}
+
+{% if features.available %}
+<script>
+    window.aviBotStatisticalFeatures = {{ features | tojson }};
+</script>
+{% else %}
+<script>
+    window.aviBotStatisticalFeatures = null;
+</script>
+{% endif %}
+
+{% if distribution.available %}
+<script>
+    window.aviBotMultiplierDistribution =
+        {{ distribution.analysis.overall["all_time"] | tojson }};
+</script>
+{% else %}
+<script>
+    window.aviBotMultiplierDistribution = null;
+</script>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/prediction.js') }}"></script>
+
+{% endblock %}

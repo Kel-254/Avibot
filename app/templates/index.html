@@ -1,0 +1,278 @@
+
+{% extends "base.html" %}
+
+{% block title %}AVI BOT | Dashboard{% endblock %}
+{% block page_heading %}Intelligence Overview{% endblock %}
+
+{% block content %}
+
+<!-- WELCOME -->
+<section class="welcome-section">
+    <div>
+        <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            AVIATOR INTELLIGENCE PLATFORM
+        </div>
+
+        <h1>Welcome to <span>AVI BOT.</span></h1>
+
+        <p>
+            Monitor game results, explore statistical patterns
+            and evaluate risk using historical data.
+        </p>
+    </div>
+
+    <div class="date-display">
+        <span>LOCAL SESSION</span>
+        <strong id="currentDate">Loading date...</strong>
+    </div>
+</section>
+
+<!-- METRIC CARDS -->
+<section class="metrics-grid">
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Total Rounds Recorded</span>
+            <div class="metric-icon green">◷</div>
+        </div>
+        <h2 id="totalRounds">0</h2>
+        <div class="metric-footer">Historical observations</div>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Average Multiplier</span>
+            <div class="metric-icon cyan">⌁</div>
+        </div>
+        <h2 id="averageMultiplier">—</h2>
+        <div class="metric-footer">Calculated from recorded rounds</div>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Highest Multiplier</span>
+            <div class="metric-icon purple">↗</div>
+        </div>
+        <h2 id="highestMultiplier">—</h2>
+        <div class="metric-footer">Highest recorded observation</div>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Analysis Status</span>
+            <div class="metric-icon green">◈</div>
+        </div>
+        <h2 class="status-text">Ready</h2>
+        <div class="metric-footer">Waiting for game observations</div>
+    </article>
+
+</section>
+
+<!-- MAIN ANALYTICS -->
+<section class="content-grid">
+
+    <article class="panel chart-panel">
+
+        <div class="panel-header">
+            <div>
+                <h3>Multiplier History</h3>
+                <p>Recorded crash outcomes</p>
+            </div>
+            <span class="demo-tag">LOCAL DATA</span>
+        </div>
+
+        <div class="chart-summary">
+            <div>
+                <small>Recorded rounds</small>
+                <strong id="chartRoundCount">0</strong>
+            </div>
+            <div>
+                <small>Average</small>
+                <strong id="chartAverage">—</strong>
+            </div>
+        </div>
+
+        <div class="chart-area" id="chartArea">
+            <div class="empty-chart">
+                <span>▥</span>
+                <strong>No observations yet</strong>
+                <small>Record multipliers to generate your chart.</small>
+            </div>
+        </div>
+
+        <div class="chart-legend">
+            <span class="legend-dot"></span>
+            Recorded multipliers
+        </div>
+
+    </article>
+
+    <!-- LIVE OBSERVATION -->
+    <article class="panel observation-panel" id="live">
+
+        <div class="panel-header">
+            <div>
+                <h3>Live Observation</h3>
+                <p>Game result monitoring</p>
+            </div>
+
+            <span class="observation-status">
+                <span class="status-dot"></span>
+                Standby
+            </span>
+        </div>
+
+        <div class="observation-display">
+            <div class="radar-circle">
+                <div class="radar-inner">
+                    <span>WAITING</span>
+                    <strong>—</strong>
+                </div>
+            </div>
+
+            <p>No live game source connected.</p>
+        </div>
+
+        <div class="observation-info">
+            <div>
+                <span>Connection</span>
+                <strong>Not connected</strong>
+            </div>
+
+            <div>
+                <span>Last observation</span>
+                <strong id="lastObservation">None</strong>
+            </div>
+        </div>
+
+        <button class="secondary-button" id="manualEntryButton">
+            + Record Game Result
+        </button>
+
+        <button type="button" id="loadDemoButton" class="btn-secondary">
+             Load Demo Data
+        </button>
+
+    </article>
+
+</section>
+
+<!-- GAME HISTORY -->
+<section class="panel history-panel" id="history">
+
+    <div class="panel-header history-header">
+        <div>
+            <h3>Recent Game Results</h3>
+            <p>Historical multiplier observations</p>
+        </div>
+
+        <button class="secondary-button small-button"
+                id="clearHistoryButton">
+            Clear history
+        </button>
+    </div>
+
+    <div class="history-table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ROUND</th>
+                    <th>MULTIPLIER</th>
+                    <th>CLASSIFICATION</th>
+                    <th>RECORDED TIME</th>
+                </tr>
+            </thead>
+
+            <tbody id="historyTable">
+                <tr>
+                    <td colspan="4" class="empty-row">
+                        No game results recorded yet.
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<!-- ADD RESULT AND RISK MANAGEMENT -->
+<section class="content-grid bottom-grid">
+
+    <article class="panel entry-panel">
+
+        <div class="panel-header">
+            <div>
+                <h3>Record Multiplier</h3>
+                <p>Manually add an observed game result</p>
+            </div>
+
+            <div class="metric-icon green">＋</div>
+        </div>
+
+        <form id="multiplierForm">
+
+            <label for="multiplierInput">Crash multiplier</label>
+
+            <div class="input-group">
+                <input
+                    type="number"
+                    id="multiplierInput"
+                    min="1"
+                    max="1000000"
+                    step="0.01"
+                    placeholder="e.g. 2.45"
+                    required
+                >
+                <span>x</span>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Add Observation
+            </button>
+
+            <p class="form-message" id="formMessage"
+               aria-live="polite"></p>
+
+        </form>
+
+    </article>
+
+    <article class="panel risk-panel" id="risk">
+
+        <div class="panel-header">
+            <div>
+                <h3>Risk Management</h3>
+                <p>Responsible play monitoring</p>
+            </div>
+
+            <div class="metric-icon cyan">◇</div>
+        </div>
+
+        <div class="risk-message">
+            <div class="risk-shield">✓</div>
+
+            <div>
+                <strong>Protection mode available</strong>
+                <p>
+                    Configure limits before considering any
+                    real-money activity.
+                </p>
+            </div>
+        </div>
+
+        <div class="risk-disclaimer">
+            Historical patterns do not guarantee future
+            crash outcomes. No betting advantage has
+            been established.
+        </div>
+
+    </article>
+
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
